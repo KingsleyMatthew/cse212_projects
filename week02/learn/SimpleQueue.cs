@@ -10,7 +10,8 @@
         queue.Enqueue(100);
         var value = queue.Dequeue();
         Console.WriteLine(value);
-        // Defect(s) Found:
+        // Defect(s) Found: Dequeue read and removed index 1 instead of index 0. With one item in the list,
+        //                   index 1 does not exist, so it crashed instead of printing 100. Lists start at index 0.
 
         Console.WriteLine("------------");
 
@@ -28,7 +29,9 @@
         Console.WriteLine(value);
         value = queue.Dequeue();
         Console.WriteLine(value);
-        // Defect(s) Found: 
+        // Defect(s) Found: Enqueue inserted new values at the front of the list (Insert(0, value)) while Dequeue
+        //                   takes from the front, so values came out last-in-first-out (400, 300, 200) instead of
+        //                   200, 300, 400. Enqueue must add to the back of the list.
 
         Console.WriteLine("------------");
 
@@ -44,7 +47,7 @@
         catch (IndexOutOfRangeException) {
             Console.WriteLine("I got the exception as expected.");
         }
-        // Defect(s) Found: 
+        // Defect(s) Found: None. The empty-queue check already throws IndexOutOfRangeException.
     }
 
     private readonly List<int> _queue = new();
@@ -54,7 +57,7 @@
     /// </summary>
     /// <param name="value">Integer value to add to the queue</param>
     private void Enqueue(int value) {
-        _queue.Insert(0, value);
+        _queue.Add(value); // FIFO: new values go to the back of the queue
     }
 
     /// <summary>
@@ -66,8 +69,8 @@
         if (_queue.Count <= 0)
             throw new IndexOutOfRangeException();
 
-        var value = _queue[1];
-        _queue.RemoveAt(1);
+        var value = _queue[0]; // the front of the queue is index 0
+        _queue.RemoveAt(0);
         return value;
     }
 }
