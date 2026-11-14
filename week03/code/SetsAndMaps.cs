@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 
 public static class SetsAndMaps
@@ -21,8 +22,30 @@ public static class SetsAndMaps
     /// <param name="words">An array of 2-character words (lowercase, no duplicates)</param>
     public static string[] FindPairs(string[] words)
     {
-        // TODO Problem 1 - ADD YOUR CODE HERE
-        return [];
+        // Plan: walk through the words once. Keep a set of the words seen so far.
+        // For each word, build its reverse. If the reverse is already in the set,
+        // we have found a symmetric pair. Skip words like "aa" (same letter twice)
+        // because they would only match themselves. Set add/lookup is O(1), so the
+        // whole loop is O(n).
+        // Each word is stored as a number (first letter * 65536 + second letter),
+        // which hashes faster than creating a new string for every word.
+        var seen = new HashSet<int>();
+        var pairs = new List<string>();
+
+        foreach (var word in words)
+        {
+            var key = word[0] * 65536 + word[1];
+            var reverseKey = word[1] * 65536 + word[0];
+
+            if (key != reverseKey && seen.Contains(reverseKey))
+            {
+                pairs.Add($"{word} & {word[1]}{word[0]}");
+            }
+
+            seen.Add(key);
+        }
+
+        return pairs.ToArray();
     }
 
     /// <summary>
@@ -42,7 +65,17 @@ public static class SetsAndMaps
         foreach (var line in File.ReadLines(filename))
         {
             var fields = line.Split(",");
-            // TODO Problem 2 - ADD YOUR CODE HERE
+            // The degree is in the 4th column (index 3). Skip any line that is too short.
+            if (fields.Length < 4)
+                continue;
+
+            var degree = fields[3];
+
+            // First time seeing this degree: start its count at 1. Otherwise add 1.
+            if (degrees.ContainsKey(degree))
+                degrees[degree] += 1;
+            else
+                degrees[degree] = 1;
         }
 
         return degrees;
@@ -66,8 +99,44 @@ public static class SetsAndMaps
     /// </summary>
     public static bool IsAnagram(string word1, string word2)
     {
-        // TODO Problem 3 - ADD YOUR CODE HERE
-        return false;
+        // Plan: use a dictionary that maps each letter to how many times it appears.
+        // 1. Go through word1 and add 1 to the count of each letter (ignoring spaces and case).
+        // 2. Go through word2 and subtract 1 from the count of each letter (ignoring spaces and case).
+        //    If a letter is missing or its count is already 0, word2 has a letter that word1
+        //    doesn't have enough of, so they can't be anagrams.
+        // 3. If every count ends at 0, both words used exactly the same letters.
+        // Each step is a single pass with O(1) dictionary operations, so this is O(n).
+        var counts = new Dictionary<char, int>();
+
+        foreach (var letter in word1)
+        {
+            if (letter == ' ')
+                continue;
+
+            var key = char.ToLowerInvariant(letter);
+            counts[key] = counts.GetValueOrDefault(key) + 1;
+        }
+
+        foreach (var letter in word2)
+        {
+            if (letter == ' ')
+                continue;
+
+            var key = char.ToLowerInvariant(letter);
+            if (!counts.TryGetValue(key, out var remaining) || remaining == 0)
+                return false;
+
+            counts[key] = remaining - 1;
+        }
+
+        // word1 may still have letters left over that word2 didn't use
+        foreach (var remaining in counts.Values)
+        {
+            if (remaining != 0)
+                return false;
+        }
+
+        return true;
     }
 
     /// <summary>
@@ -96,11 +165,24 @@ public static class SetsAndMaps
 
         var featureCollection = JsonSerializer.Deserialize<FeatureCollection>(json, options);
 
-        // TODO Problem 5:
-        // 1. Add code in FeatureCollection.cs to describe the JSON using classes and properties 
-        // on those classes so that the call to Deserialize above works properly.
-        // 2. Add code below to create a string out each place a earthquake has happened today and its magitude.
-        // 3. Return an array of these string descriptions.
-        return [];
+        // The classes in FeatureCollection.cs describe the JSON, so each earthquake is a
+        // feature with a "place" and a "mag" inside its "properties".
+        var summaries = new List<string>();
+
+        if (featureCollection?.Features == null)
+            return [];
+
+        foreach (var feature in featureCollection.Features)
+        {
+            var place = feature.Properties?.Place ?? "Unknown location";
+
+            // Some earthquakes have no magnitude yet (null in the JSON)
+            var mag = feature.Properties?.Mag;
+            var magText = mag.HasValue ? mag.Value.ToString(CultureInfo.InvariantCulture) : "N/A";
+
+            summaries.Add($"{place} - Mag {magText}");
+        }
+
+        return summaries.ToArray();
     }
 }

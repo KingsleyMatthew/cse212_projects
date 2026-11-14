@@ -27,10 +27,24 @@ public class Basketball
             var fields = reader.ReadFields()!;
             var playerId = fields[0];
             var points = int.Parse(fields[8]);
+
+            // Each row is one season, so add this season's points to the player's career total
+            if (players.ContainsKey(playerId))
+                players[playerId] += points;
+            else
+                players[playerId] = points;
         }
 
-        Console.WriteLine($"Players: {{{string.Join(", ", players)}}}");
+        // Sort the players by career points (highest first) and keep the first 10
+        var topPlayers = players
+            .OrderByDescending(player => player.Value)
+            .Take(10)
+            .Select(player => player.Key)
+            .ToArray();
 
-        var topPlayers = new string[10];
+        Console.WriteLine("Top 10 career points:");
+        foreach (var playerId in topPlayers) {
+            Console.WriteLine($"{playerId}: {players[playerId]}");
+        }
     }
 }

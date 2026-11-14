@@ -14,13 +14,14 @@
     /// <param name="text">Text to check for duplicate letters</param>
     /// <returns>true if all letters are unique, otherwise false</returns>
     private static bool AreUniqueLetters(string text) {
-        // TODO Problem 1 - Replace the O(n^2) algorithm to use sets and O(n) efficiency
-        for (var i = 0; i < text.Length; ++i) {
-            for (var j = 0; j < text.Length; ++j) {
-                // Don't want to compare to yourself ... that will always result in a match
-                if (i != j && text[i] == text[j])
-                    return false;
-            }
+        // Use a set of the letters seen so far. If a letter is already in the set,
+        // it is a duplicate. One pass with O(1) set operations makes this O(n).
+        var lettersSeen = new HashSet<char>();
+
+        foreach (var letter in text) {
+            // Add returns false if the letter was already in the set
+            if (!lettersSeen.Add(letter))
+                return false;
         }
 
         return true;

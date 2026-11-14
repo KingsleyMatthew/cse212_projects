@@ -24,7 +24,18 @@
 
     private static int CountDuplicates(int[] data)
     {
-        // Add code here.
-        return 0;
+        // Plan: go through the data once, keeping a set of the values seen so far.
+        // HashSet.Add returns false when the value is already in the set, which means
+        // we just found a duplicate, so count it. Set operations are O(1), so this is O(n).
+        var seen = new HashSet<int>();
+        var duplicates = 0;
+
+        foreach (var item in data)
+        {
+            if (!seen.Add(item))
+                duplicates++;
+        }
+
+        return duplicates;
     }
 }

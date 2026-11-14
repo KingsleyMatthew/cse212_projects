@@ -32,7 +32,7 @@ public class Maze
     /// </summary>
     public void MoveLeft()
     {
-        // FILL IN CODE
+        Move(0, -1, 0);
     }
 
     /// <summary>
@@ -41,7 +41,7 @@ public class Maze
     /// </summary>
     public void MoveRight()
     {
-        // FILL IN CODE
+        Move(1, 1, 0);
     }
 
     /// <summary>
@@ -50,7 +50,7 @@ public class Maze
     /// </summary>
     public void MoveUp()
     {
-        // FILL IN CODE
+        Move(2, 0, -1);
     }
 
     /// <summary>
@@ -59,7 +59,24 @@ public class Maze
     /// </summary>
     public void MoveDown()
     {
-        // FILL IN CODE
+        Move(3, 0, 1);
+    }
+
+    /// <summary>
+    /// Shared logic for all four moves. Look up the valid directions for the current
+    /// location, then check the one at 'directionIndex' (0=left, 1=right, 2=up, 3=down).
+    /// If it is a wall (false), throw. Otherwise change the current location by
+    /// 'xChange' and 'yChange'. Row y=1 is at the top, so moving up lowers y.
+    /// </summary>
+    private void Move(int directionIndex, int xChange, int yChange)
+    {
+        var validMoves = _mazeMap[(_currX, _currY)];
+
+        if (!validMoves[directionIndex])
+            throw new InvalidOperationException("Can't go that way!");
+
+        _currX += xChange;
+        _currY += yChange;
     }
 
     public string GetStatus()

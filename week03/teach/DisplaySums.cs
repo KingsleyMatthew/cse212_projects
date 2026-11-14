@@ -28,6 +28,19 @@
     /// </summary>
     /// <param name="numbers">array of integers</param>
     private static void DisplaySumPairs(int[] numbers) {
-        // TODO Problem 2 - This should print pairs of numbers in the given array
+        // Keep a set of the numbers seen so far. For each number, the partner that makes
+        // a sum of 10 is (10 - number). If that partner is already in the set, print the pair.
+        // The number is added to the set after the check, so a number never pairs with itself
+        // (for example 5 + 5). One pass with O(1) set operations makes this O(n).
+        var seen = new HashSet<int>();
+
+        foreach (var number in numbers) {
+            var partner = 10 - number;
+
+            if (seen.Contains(partner))
+                Console.WriteLine($"{number} {partner}");
+
+            seen.Add(number);
+        }
     }
 }
