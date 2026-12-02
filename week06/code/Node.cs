@@ -11,7 +11,10 @@ public class Node
 
     public void Insert(int value)
     {
-        // TODO Start Problem 1
+        // Problem 1: a value that is already in the tree is ignored, so the tree
+        // only holds unique values (a sorted set).
+        if (value == Data)
+            return;
 
         if (value < Data)
         {
@@ -33,13 +36,26 @@ public class Node
 
     public bool Contains(int value)
     {
-        // TODO Start Problem 2
-        return false;
+        // Base case: this node holds the value we are looking for.
+        if (value == Data)
+            return true;
+
+        // Smaller problem: a smaller value can only be in the left subtree and a larger
+        // value can only be in the right subtree. If that subtree is empty, the value
+        // is not in the tree.
+        if (value < Data)
+            return Left is not null && Left.Contains(value);
+
+        return Right is not null && Right.Contains(value);
     }
 
     public int GetHeight()
     {
-        // TODO Start Problem 4
-        return 0; // Replace this line with the correct return statement(s)
+        // The height of a node is 1 (for this node) plus the height of its taller subtree.
+        // A missing subtree (null) has a height of 0, which is the base case.
+        var leftHeight = Left?.GetHeight() ?? 0;
+        var rightHeight = Right?.GetHeight() ?? 0;
+
+        return 1 + Math.Max(leftHeight, rightHeight);
     }
 }
